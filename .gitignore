@@ -1,0 +1,7 @@
+ **/target/
+.idea
+.m2
+*.iml
+*.class
+*Test.java
+**/test/

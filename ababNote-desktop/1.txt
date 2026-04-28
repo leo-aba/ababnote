@@ -1,0 +1,681 @@
+我来帮你详细实现这个基于 Java 21 + Swing + JSON 存储的便签应用，并提供完整的打包流程。
+
+## 项目结构
+
+```
+StickyNotes/
+├── src/
+│   └── com/
+│       └── stickynotes/
+│           ├── Main.java
+│           ├── model/
+│           │   └── Note.java
+│           ├── service/
+│           │   └── NoteStorage.java
+│           └── ui/
+│               └── NoteFrame.java
+├── notes/          (运行时自动创建)
+├── pom.xml         (Maven 依赖管理)
+└── README.md
+```
+
+## 完整代码实现
+
+### 1. pom.xml (Maven 依赖配置)
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.stickynotes</groupId>
+    <artifactId>StickyNotes</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- Gson for JSON processing -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.10.1</version>
+        </dependency>
+        
+        <!-- FlatLaf for modern look -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.2.5</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <source>21</source>
+                    <target>21</target>
+                </configuration>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>com.stickynotes.Main</mainClass>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+```
+
+### 2. Note.java (数据模型)
+
+```java
+package com.stickynotes.model;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+public class Note {
+    private String id;
+    private String title;
+    private String content;
+    private String color;
+    private int x;
+    private int y;
+    private int width;
+    private int height;
+    private String createdAt;
+    private String updatedAt;
+    
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    
+    public Note() {
+        this.id = java.util.UUID.randomUUID().toString();
+        this.color = "#FFE5B4"; // 默认浅黄色
+        this.width = 300;
+        this.height = 200;
+        this.createdAt = LocalDateTime.now().format(FORMATTER);
+        this.updatedAt = this.createdAt;
+    }
+    
+    // Getters and Setters
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    
+    public String getContent() { return content; }
+    public void setContent(String content) { this.content = content; }
+    
+    public String getColor() { return color; }
+    public void setColor(String color) { this.color = color; }
+    
+    public int getX() { return x; }
+    public void setX(int x) { this.x = x; }
+    
+    public int getY() { return y; }
+    public void setY(int y) { this.y = y; }
+    
+    public int getWidth() { return width; }
+    public void setWidth(int width) { this.width = width; }
+    
+    public int getHeight() { return height; }
+    public void setHeight(int height) { this.height = height; }
+    
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+    
+    public String getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
+    
+    public void updateTimestamp() {
+        this.updatedAt = LocalDateTime.now().format(FORMATTER);
+    }
+    
+    @Override
+    public String toString() {
+        return title != null && !title.isEmpty() ? title : "未命名便签";
+    }
+}
+```
+
+### 3. NoteStorage.java (数据存储服务)
+
+```java
+package com.stickynotes.service;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+import com.stickynotes.model.Note;
+
+import java.io.*;
+import java.lang.reflect.Type;
+import java.nio.file.*;
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class NoteStorage {
+    private static final String NOTES_DIR = "notes";
+    private static final Gson gson = new GsonBuilder()
+            .setPrettyPrinting()
+            .create();
+    
+    private List<Note> notes;
+    
+    public NoteStorage() {
+        createNotesDirectory();
+        loadAllNotes();
+    }
+    
+    private void createNotesDirectory() {
+        try {
+            Files.createDirectories(Paths.get(NOTES_DIR));
+        } catch (IOException e) {
+            System.err.println("无法创建便签目录: " + e.getMessage());
+        }
+    }
+    
+    private void loadAllNotes() {
+        notes = new ArrayList<>();
+        try {
+            List<Path> jsonFiles = Files.list(Paths.get(NOTES_DIR))
+                    .filter(path -> path.toString().endsWith(".json"))
+                    .collect(Collectors.toList());
+            
+            for (Path file : jsonFiles) {
+                try (Reader reader = Files.newBufferedReader(file)) {
+                    Note note = gson.fromJson(reader, Note.class);
+                    if (note != null) {
+                        notes.add(note);
+                    }
+                } catch (Exception e) {
+                    System.err.println("加载便签失败: " + file.getFileName() + " - " + e.getMessage());
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("读取便签目录失败: " + e.getMessage());
+        }
+    }
+    
+    public List<Note> getAllNotes() {
+        return new ArrayList<>(notes);
+    }
+    
+    public Note getNote(String id) {
+        return notes.stream()
+                .filter(note -> note.getId().equals(id))
+                .findFirst()
+                .orElse(null);
+    }
+    
+    public void saveNote(Note note) {
+        note.updateTimestamp();
+        
+        // 更新内存中的便签
+        int index = -1;
+        for (int i = 0; i < notes.size(); i++) {
+            if (notes.get(i).getId().equals(note.getId())) {
+                index = i;
+                break;
+            }
+        }
+        
+        if (index != -1) {
+            notes.set(index, note);
+        } else {
+            notes.add(note);
+        }
+        
+        // 保存到文件
+        String filename = NOTES_DIR + File.separator + note.getId() + ".json";
+        try (Writer writer = Files.newBufferedWriter(Paths.get(filename))) {
+            gson.toJson(note, writer);
+        } catch (IOException e) {
+            System.err.println("保存便签失败: " + e.getMessage());
+        }
+    }
+    
+    public void deleteNote(String id) {
+        notes.removeIf(note -> note.getId().equals(id));
+        
+        String filename = NOTES_DIR + File.separator + id + ".json";
+        try {
+            Files.deleteIfExists(Paths.get(filename));
+        } catch (IOException e) {
+            System.err.println("删除便签文件失败: " + e.getMessage());
+        }
+    }
+    
+    public void deleteAllNotes() {
+        for (Note note : notes) {
+            deleteNote(note.getId());
+        }
+    }
+}
+```
+
+### 4. NoteFrame.java (主界面)
+
+```java
+package com.stickynotes.ui;
+
+import com.stickynotes.model.Note;
+import com.stickynotes.service.NoteStorage;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.List;
+
+public class NoteFrame extends JFrame {
+    private NoteStorage storage;
+    private JPanel notesPanel;
+    private JScrollPane scrollPane;
+    private JButton newNoteButton;
+    
+    public NoteFrame() {
+        storage = new NoteStorage();
+        initUI();
+        loadNotes();
+    }
+    
+    private void initUI() {
+        setTitle("便签管理");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(800, 600);
+        setLocationRelativeTo(null);
+        
+        // 主面板
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
+        mainPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+        
+        // 工具栏
+        JToolBar toolBar = new JToolBar();
+        toolBar.setFloatable(false);
+        
+        newNoteButton = new JButton("新建便签");
+        newNoteButton.addActionListener(e -> createNewNote());
+        toolBar.add(newNoteButton);
+        
+        JButton deleteAllButton = new JButton("删除所有便签");
+        deleteAllButton.addActionListener(e -> deleteAllNotes());
+        toolBar.add(deleteAllButton);
+        
+        mainPanel.add(toolBar, BorderLayout.NORTH);
+        
+        // 便签列表面板
+        notesPanel = new JPanel();
+        notesPanel.setLayout(new BoxLayout(notesPanel, BoxLayout.Y_AXIS));
+        notesPanel.setBackground(Color.WHITE);
+        
+        scrollPane = new JScrollPane(notesPanel);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
+        
+        add(mainPanel);
+        
+        // 添加系统托盘支持
+        addTrayIcon();
+        
+        // 设置窗口关闭时的行为
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                setVisible(false);
+            }
+        });
+    }
+    
+    private void addTrayIcon() {
+        if (!SystemTray.isSupported()) {
+            return;
+        }
+        
+        SystemTray tray = SystemTray.getSystemTray();
+        Image image = Toolkit.getDefaultToolkit().createImage(getClass().getResource("/icon.png"));
+        
+        PopupMenu popup = new PopupMenu();
+        MenuItem showItem = new MenuItem("显示");
+        showItem.addActionListener(e -> setVisible(true));
+        popup.add(showItem);
+        
+        MenuItem exitItem = new MenuItem("退出");
+        exitItem.addActionListener(e -> System.exit(0));
+        popup.add(exitItem);
+        
+        TrayIcon trayIcon = new TrayIcon(image, "便签应用", popup);
+        trayIcon.setImageAutoSize(true);
+        
+        try {
+            tray.add(trayIcon);
+        } catch (AWTException e) {
+            System.err.println("无法添加系统托盘: " + e.getMessage());
+        }
+    }
+    
+    private void loadNotes() {
+        notesPanel.removeAll();
+        List<Note> notes = storage.getAllNotes();
+        
+        if (notes.isEmpty()) {
+            JLabel emptyLabel = new JLabel("暂无便签，点击\"新建便签\"开始", SwingConstants.CENTER);
+            emptyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+            emptyLabel.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+            emptyLabel.setForeground(Color.GRAY);
+            notesPanel.add(emptyLabel);
+        } else {
+            for (Note note : notes) {
+                addNoteCard(note);
+            }
+        }
+        
+        notesPanel.revalidate();
+        notesPanel.repaint();
+    }
+    
+    private void addNoteCard(Note note) {
+        JPanel card = new JPanel(new BorderLayout(10, 10));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1),
+                new EmptyBorder(10, 10, 10, 10)
+        ));
+        card.setBackground(Color.decode(note.getColor()));
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
+        card.setPreferredSize(new Dimension(notesPanel.getWidth(), 120));
+        
+        // 标题区域
+        JPanel titlePanel = new JPanel(new BorderLayout());
+        titlePanel.setOpaque(false);
+        
+        String titleText = note.getTitle() != null && !note.getTitle().isEmpty() ? 
+                note.getTitle() : "未命名便签";
+        JLabel titleLabel = new JLabel(titleText);
+        titleLabel.setFont(new Font("微软雅黑", Font.BOLD, 14));
+        titlePanel.add(titleLabel, BorderLayout.WEST);
+        
+        // 更新时间标签
+        JLabel timeLabel = new JLabel("更新: " + note.getUpdatedAt());
+        timeLabel.setFont(new Font("微软雅黑", Font.PLAIN, 10));
+        timeLabel.setForeground(Color.GRAY);
+        titlePanel.add(timeLabel, BorderLayout.EAST);
+        
+        card.add(titlePanel, BorderLayout.NORTH);
+        
+        // 内容区域
+        String contentText = note.getContent() != null && !note.getContent().isEmpty() ?
+                note.getContent().substring(0, Math.min(100, note.getContent().length())) : "暂无内容";
+        JLabel contentLabel = new JLabel("<html>" + contentText + (note.getContent() != null && note.getContent().length() > 100 ? "..." : "") + "</html>");
+        contentLabel.setFont(new Font("微软雅黑", Font.PLAIN, 12));
+        card.add(contentLabel, BorderLayout.CENTER);
+        
+        // 按钮面板
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
+        buttonPanel.setOpaque(false);
+        
+        JButton editButton = new JButton("编辑");
+        editButton.addActionListener(e -> editNote(note));
+        buttonPanel.add(editButton);
+        
+        JButton deleteButton = new JButton("删除");
+        deleteButton.addActionListener(e -> deleteNote(note));
+        buttonPanel.add(deleteButton);
+        
+        card.add(buttonPanel, BorderLayout.SOUTH);
+        
+        notesPanel.add(card);
+        notesPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+    }
+    
+    private void createNewNote() {
+        Note newNote = new Note();
+        openNoteEditor(newNote);
+    }
+    
+    private void editNote(Note note) {
+        openNoteEditor(note);
+    }
+    
+    private void openNoteEditor(Note note) {
+        JDialog dialog = new JDialog(this, note.getTitle() != null ? note.getTitle() : "编辑便签", true);
+        dialog.setSize(500, 400);
+        dialog.setLocationRelativeTo(this);
+        
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(new EmptyBorder(10, 10, 10, 10));
+        
+        // 标题输入
+        JTextField titleField = new JTextField(note.getTitle());
+        titleField.setFont(new Font("微软雅黑", Font.BOLD, 14));
+        panel.add(titleField, BorderLayout.NORTH);
+        
+        // 内容输入
+        JTextArea contentArea = new JTextArea(note.getContent());
+        contentArea.setFont(new Font("微软雅黑", Font.PLAIN, 12));
+        contentArea.setLineWrap(true);
+        contentArea.setWrapStyleWord(true);
+        JScrollPane scrollPane = new JScrollPane(contentArea);
+        panel.add(scrollPane, BorderLayout.CENTER);
+        
+        // 底部面板
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        
+        // 颜色选择
+        JComboBox<String> colorCombo = new JComboBox<>(new String[]{
+                "浅黄色", "浅蓝色", "浅绿色", "浅粉色", "浅紫色"
+        });
+        String[] colorValues = {"#FFE5B4", "#B4E5FF", "#B4FFE5", "#FFB4E5", "#E5B4FF"};
+        int selectedIndex = 0;
+        for (int i = 0; i < colorValues.length; i++) {
+            if (colorValues[i].equals(note.getColor())) {
+                selectedIndex = i;
+                break;
+            }
+        }
+        colorCombo.setSelectedIndex(selectedIndex);
+        bottomPanel.add(colorCombo, BorderLayout.WEST);
+        
+        // 按钮面板
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton saveButton = new JButton("保存");
+        JButton cancelButton = new JButton("取消");
+        
+        saveButton.addActionListener(e -> {
+            note.setTitle(titleField.getText());
+            note.setContent(contentArea.getText());
+            note.setColor(colorValues[colorCombo.getSelectedIndex()]);
+            storage.saveNote(note);
+            loadNotes();
+            dialog.dispose();
+        });
+        
+        cancelButton.addActionListener(e -> dialog.dispose());
+        
+        buttonPanel.add(saveButton);
+        buttonPanel.add(cancelButton);
+        bottomPanel.add(buttonPanel, BorderLayout.EAST);
+        
+        panel.add(bottomPanel, BorderLayout.SOUTH);
+        
+        dialog.add(panel);
+        dialog.setVisible(true);
+    }
+    
+    private void deleteNote(Note note) {
+        int result = JOptionPane.showConfirmDialog(this,
+                "确定要删除便签 \"" + (note.getTitle() != null ? note.getTitle() : "未命名") + "\" 吗？",
+                "确认删除",
+                JOptionPane.YES_NO_OPTION);
+        
+        if (result == JOptionPane.YES_OPTION) {
+            storage.deleteNote(note.getId());
+            loadNotes();
+        }
+    }
+    
+    private void deleteAllNotes() {
+        int result = JOptionPane.showConfirmDialog(this,
+                "确定要删除所有便签吗？此操作不可撤销！",
+                "确认删除所有",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+        
+        if (result == JOptionPane.YES_OPTION) {
+            storage.deleteAllNotes();
+            loadNotes();
+        }
+    }
+}
+```
+
+### 5. Main.java (程序入口)
+
+```java
+package com.stickynotes;
+
+import com.formdev.flatlaf.FlatLightLaf;
+import com.stickynotes.ui.NoteFrame;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class Main {
+    public static void main(String[] args) {
+        // 设置外观
+        try {
+            UIManager.setLookAndFeel(new FlatLightLaf());
+        } catch (Exception e) {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        }
+        
+        // 在事件调度线程中启动 GUI
+        SwingUtilities.invokeLater(() -> {
+            NoteFrame frame = new NoteFrame();
+            frame.setVisible(true);
+        });
+    }
+}
+```
+
+## 打包流程
+
+### 1. 编译和打包 JAR
+
+```bash
+# 使用 Maven 打包
+mvn clean package
+
+# 打包后的 JAR 文件位置
+# target/StickyNotes-1.0.0.jar
+```
+
+### 2. 使用 jpackage 生成 EXE
+
+```bash
+# 创建 EXE 安装包
+jpackage --input target \
+         --name StickyNotes \
+         --main-jar StickyNotes-1.0.0.jar \
+         --main-class com.stickynotes.Main \
+         --type exe \
+         --win-console \
+         --win-dir-chooser \
+         --icon src/main/resources/icon.ico \
+         --app-version 1.0.0 \
+         --vendor "YourName" \
+         --description "简单便签应用"
+
+# 创建免安装文件夹版本
+jpackage --input target \
+         --name StickyNotes \
+         --main-jar StickyNotes-1.0.0.jar \
+         --main-class com.stickynotes.Main \
+         --type app-image \
+         --icon src/main/resources/icon.ico
+```
+
+### 3. 简化版打包脚本
+
+创建 `build.bat` 文件：
+
+```batch
+@echo off
+echo 开始编译打包...
+
+REM 清理之前的构建
+mvn clean
+
+REM 打包 JAR
+mvn package
+
+REM 创建运行时镜像
+jpackage --input target ^
+         --name StickyNotes ^
+         --main-jar StickyNotes-1.0.0.jar ^
+         --main-class com.stickynotes.Main ^
+         --type app-image ^
+         --app-version 1.0.0
+
+echo 打包完成！
+pause
+```
+
+## 使用说明
+
+1. **开发环境要求**：
+   - JDK 21 或更高版本
+   - Maven 3.6+
+
+2. **运行方式**：
+   - 开发环境：`mvn exec:java -Dexec.mainClass="com.stickynotes.Main"`
+   - JAR 包：`java -jar target/StickyNotes-1.0.0.jar`
+   - EXE 文件：双击生成的 `StickyNotes.exe`
+
+3. **功能特点**：
+   - 创建、编辑、删除便签
+   - 支持多种颜色主题
+   - 自动保存到 JSON 文件
+   - 系统托盘支持
+   - 跨平台兼容
+
+4. **数据存储**：
+   - 便签保存在 `notes/` 文件夹
+   - 每个便签独立 JSON 文件
+   - 格式为 UUID.json
+
+这个应用完全满足你的要求：纯 Java、Swing GUI、JSON 存储、可打包为 EXE，无需安装即可运行。

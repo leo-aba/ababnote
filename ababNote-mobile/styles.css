@@ -1,0 +1,151 @@
+:root {
+    --bg: #f6efe3;
+    --card: rgba(255, 249, 238, 0.92);
+    --border: #dfc9a3;
+    --text: #3c2b1f;
+    --muted: #7e6856;
+    --accent: #d28f2c;
+    --accent-strong: #b37213;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.45), transparent 35%),
+        linear-gradient(180deg, #f5e6c7 0%, var(--bg) 45%, #f2e8da 100%);
+    color: var(--text);
+}
+
+.app {
+    width: min(100%, 560px);
+    margin: 0 auto;
+    padding: 24px 16px 32px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 14px 45px rgba(111, 83, 42, 0.12);
+    backdrop-filter: blur(8px);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.eyebrow {
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 56vh;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+    background: #fffdf8;
+    resize: vertical;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(210, 143, 44, 0.14);
+}
+
+.meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.actions {
+    margin-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+button {
+    border: none;
+    border-radius: 999px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.primary-button {
+    padding: 12px 22px;
+    color: white;
+    background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+}
+
+.ghost-button {
+    padding: 10px 16px;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.58);
+    border: 1px solid var(--border);
+}
+
+.hint {
+    margin: 14px 4px 0;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .app {
+        padding: 14px 12px 24px;
+    }
+
+    .card {
+        border-radius: 18px;
+        padding: 14px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    textarea {
+        min-height: 52vh;
+    }
+
+    .meta {
+        flex-direction: column;
+    }
+}

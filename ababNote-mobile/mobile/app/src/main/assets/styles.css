@@ -1,0 +1,232 @@
+:root {
+    --bg: #f6efe3;
+    --card: rgba(255, 249, 238, 0.92);
+    --border: #dfc9a3;
+    --text: #3c2b1f;
+    --muted: #7e6856;
+    --accent: #d28f2c;
+    --accent-strong: #b37213;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.45), transparent 35%),
+        linear-gradient(180deg, #f5e6c7 0%, var(--bg) 45%, #f2e8da 100%);
+    color: var(--text);
+}
+
+.app {
+    width: min(100%, 560px);
+    margin: 0 auto;
+    padding: 24px 16px 32px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 14px 45px rgba(111, 83, 42, 0.12);
+    backdrop-filter: blur(8px);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.eyebrow {
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+
+.text-input,
+textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+    background: #fffdf8;
+    outline: none;
+}
+
+.text-input {
+    min-height: 52px;
+    margin-bottom: 14px;
+}
+
+.compact-input {
+    min-height: 46px;
+    margin-bottom: 10px;
+}
+
+textarea {
+    min-height: 56vh;
+    resize: vertical;
+}
+
+.text-input:focus,
+textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(210, 143, 44, 0.14);
+}
+
+.meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.actions {
+    margin-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.single-action {
+    justify-content: stretch;
+}
+
+.auth-actions {
+    justify-content: stretch;
+    gap: 10px;
+}
+
+.account-panel {
+    margin-bottom: 16px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.54);
+}
+
+.account-title {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.account-actions {
+    margin-top: 10px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+button {
+    border: none;
+    border-radius: 999px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.primary-button {
+    padding: 12px 22px;
+    color: white;
+    background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+}
+
+.single-action .primary-button {
+    width: 100%;
+}
+
+.auth-actions .primary-button,
+.auth-actions .auth-ghost {
+    flex: 1 1 0;
+}
+
+.ghost-button {
+    padding: 10px 16px;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.58);
+    border: 1px solid var(--border);
+}
+
+.user-info {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.hidden {
+    display: none;
+}
+
+.hint {
+    margin: 14px 4px 0;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .app {
+        padding: 14px 12px 24px;
+    }
+
+    .card {
+        border-radius: 18px;
+        padding: 14px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    textarea {
+        min-height: 52vh;
+    }
+
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .meta {
+        flex-direction: column;
+    }
+}

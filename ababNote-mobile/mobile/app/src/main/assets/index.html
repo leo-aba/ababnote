@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>ababNote Mobile</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+    <section class="card">
+        <header class="header">
+            <div>
+                <p class="eyebrow">Mobile Note</p>
+                <h1>ababNote</h1>
+            </div>
+            <div class="header-actions">
+                <button id="accountButton" class="ghost-button hidden" type="button">账户</button>
+                <button id="logoutButton" class="ghost-button hidden" type="button">退出</button>
+            </div>
+        </header>
+
+        <section id="loginPanel">
+            <label class="field-label" for="userName">用户名</label>
+            <input id="userName" class="text-input" type="text" placeholder="请输入用户名">
+
+            <label class="field-label" for="password">密码</label>
+            <input id="password" class="text-input" type="password" placeholder="请输入密码">
+
+            <div class="actions auth-actions">
+                <button id="loginButton" class="primary-button" type="button">登录</button>
+                <button id="registerButton" class="ghost-button auth-ghost" type="button">注册</button>
+            </div>
+        </section>
+
+        <section id="notePanel" class="hidden">
+            <section id="accountPanel" class="account-panel hidden">
+                <p id="accountUserText" class="account-title"></p>
+                <label class="field-label" for="oldPassword">旧密码</label>
+                <input id="oldPassword" class="text-input compact-input" type="password" placeholder="请输入旧密码">
+                <label class="field-label" for="newPassword">新密码</label>
+                <input id="newPassword" class="text-input compact-input" type="password" placeholder="至少 6 位">
+                <label class="field-label" for="confirmPassword">确认新密码</label>
+                <input id="confirmPassword" class="text-input compact-input" type="password" placeholder="再次输入新密码">
+                <div class="account-actions">
+                    <button id="changePasswordButton" class="primary-button" type="button">修改密码</button>
+                </div>
+            </section>
+
+            <div class="toolbar">
+                <div>
+                    <label class="field-label" for="noteContent">便签内容</label>
+                    <p id="userInfoText" class="user-info"></p>
+                </div>
+                <button id="reloadButton" class="ghost-button" type="button">刷新</button>
+            </div>
+
+            <textarea id="noteContent" placeholder="在这里输入便签内容..."></textarea>
+
+            <div class="meta">
+                <span id="statusText">正在连接服务...</span>
+                <span id="updatedAtText">未同步</span>
+            </div>
+
+            <div class="actions">
+                <button id="saveButton" class="primary-button" type="button">保存</button>
+            </div>
+        </section>
+    </section>
+    <p class="hint">登录后会同步当前账号自己的便签内容。</p>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
