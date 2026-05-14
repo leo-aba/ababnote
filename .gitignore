@@ -1,9 +1,60 @@
- **/target/
-.idea
-.m2
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
 *.iml
-*.class
-*Test.java
+
+# Local agent / temp workspace
+.codex/
+.tmp/
+.npm-cache/
+.m2/
+
+# Logs / env / secrets
+*.log
+.env
+.env.*
+!.env.example
+*.local
+*.key
+*.pem
+*.p12
+*.jks
+*.keystore
+jks/
+**/application-local.yml
+**/application-prod.yml
+
+# Java / Maven
+**/target/
+**/*.class
+dependency-reduced-pom.xml
+
+# Node / Vite
+**/node_modules/
 **/dist/
-**/test/
-/jks/
+**/.vite/
+**/coverage/
+**/tsconfig.tsbuildinfo
+
+# Android / Gradle
+**/.gradle/
+**/build/
+**/captures/
+**/.externalNativeBuild/
+**/.cxx/
+**/local.properties
+**/app/release/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.hprof
+
+# Desktop app local data and packaged releases
+ababNote-desktop/notes/
+ababNote-desktop/dist/
+
+# Local Maven settings
+**/settings.xml

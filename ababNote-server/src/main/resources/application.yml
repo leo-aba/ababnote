@@ -1,7 +1,7 @@
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/abab_note?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: Note@123456!
+    url: ${ABAB_NOTE_DB_URL:jdbc:mysql://localhost:3306/abab_note?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${ABAB_NOTE_DB_USERNAME:abab_note}
+    password: ${ABAB_NOTE_DB_PASSWORD:}
 server:
-  port: 8080
+  port: ${ABAB_NOTE_SERVER_PORT:8080}

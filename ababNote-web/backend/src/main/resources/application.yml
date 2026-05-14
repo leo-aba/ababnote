@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: ${ABAB_NOTE_WEB_DB_URL:jdbc:mysql://localhost:3306/abab_note_web?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}
+    username: ${ABAB_NOTE_WEB_DB_USERNAME:abab_note_web}
+    password: ${ABAB_NOTE_WEB_DB_PASSWORD:}
+
+server:
+  port: ${ABAB_NOTE_WEB_SERVER_PORT:8090}
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+abab-note:
+  admin:
+    username: ${ABAB_NOTE_WEB_ADMIN_USERNAME:admin}
+    password: ${ABAB_NOTE_WEB_ADMIN_PASSWORD}
+  token:
+    secret: ${ABAB_NOTE_WEB_TOKEN_SECRET}
+    expire-hours: ${ABAB_NOTE_WEB_TOKEN_EXPIRE_HOURS:24}
+  download:
+    desktop-url: ${ABAB_NOTE_WEB_DESKTOP_URL:/download/abab-note.zip}
+    mobile-url: ${ABAB_NOTE_WEB_MOBILE_URL:/download/app-release.apk}
+    static-path: ${ABAB_NOTE_WEB_DOWNLOAD_STATIC_PATH:/home/static/download/}
